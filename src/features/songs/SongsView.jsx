@@ -66,14 +66,22 @@ function Row({ row, nextLabel, selecting, selected, onOpen, onToggle, onLongPres
 }
 
 // A–Z on a phone: one card per first letter (# for numbers and symbols).
-function groupRows(rows, sort) {
-  if (sort !== 'az') return [{ letter: null, rows }];
+// Letter groups for the A–Z list. A search ranks by best match, not by title,
+// so its results are one list with no letters: grouping them gave runs like
+// A, B, A, and two sections with the same React key left old rows on screen
+// after the next search (20 Dec 2026). Each group also gets its own key, so a
+// letter that comes back later (a title starting with a quote) can't repeat one.
+function groupRows(rows, sort, searching = false) {
+  if (sort !== 'az' || searching) return [{ letter: null, key: 'all', rows }];
   const out = [];
+  const seen = {};
   for (const r of rows) {
     const c = (r.song.title || '').trim().charAt(0).normalize('NFD').charAt(0).toUpperCase();
     const letter = /[A-Z]/.test(c) ? c : '#';
     const last = out[out.length - 1];
-    if (last && last.letter === letter) last.rows.push(r); else out.push({ letter, rows: [r] });
+    if (last && last.letter === letter) { last.rows.push(r); continue; }
+    seen[letter] = (seen[letter] || 0) + 1;
+    out.push({ letter, key: seen[letter] > 1 ? `${letter}${seen[letter]}` : letter, rows: [r] });
   }
   return out;
 }
@@ -268,8 +276,8 @@ export default function SongsView({
                 <SongPreview row={picked} nextLabel={nextLabel} onOpen={onOpen} onEdit={leader ? onEdit : null} />
               </div>
             ) : (
-              groupRows(shownRows, sort).map(g => (
-              <section key={g.letter || 'all'} className="flex flex-col gap-2">
+              groupRows(shownRows, sort, !!query.trim()).map(g => (
+              <section key={g.key} className="flex flex-col gap-2">
               {g.letter && <SectionLabel as="h2" className="px-1 pt-1">{g.letter}</SectionLabel>}
               <div className="overflow-hidden rounded-card material-base">
                 {g.rows.map(r => (
