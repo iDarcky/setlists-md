@@ -66,7 +66,7 @@ function Row({ row, nextLabel, selecting, selected, onOpen, onToggle, onLongPres
 }
 
 // A–Z on a phone: one card per first letter (# for numbers and symbols).
-// Letter groups for the A–Z list. A search ranks by best match, not by title,
+// A search ranks by best match, not by title,
 // so its results are one list with no letters: grouping them gave runs like
 // A, B, A, and two sections with the same React key left old rows on screen
 // after the next search (20 Dec 2026). Each group also gets its own key, so a
