@@ -8,7 +8,12 @@
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121110" />
     <meta name="color-scheme" content="light dark" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <!-- "default", NOT "black-translucent": on iOS/iPadOS 26-27 an installed app that
+         draws under the status bar gets a system blur band over its top ~80pt,
+         which blurred every header (owner, 20 Dec 2026, iPad). With "default"
+         the app starts below the bar and iOS paints the bar in theme-color.
+         iOS stores this at install time: re-add the Home Screen icon to see it. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="setlists.md" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
